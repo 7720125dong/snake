@@ -33,10 +33,11 @@
   .top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
   .brand h1{font-size:31px;line-height:1;letter-spacing:.5px;color:#5d4b3b;font-weight:800}
   .sub{font-size:11.5px;color:var(--ink-soft);margin-top:7px;letter-spacing:.3px}
-  .score-wrap{display:flex;gap:7px;flex:none}
-  .score-box{background:var(--card);border-radius:13px;padding:7px 11px;min-width:64px;text-align:center;box-shadow:0 2px 9px rgba(172,140,108,.16)}
+  .score-wrap{display:flex;gap:6px;flex:none}
+  .score-box{background:var(--card);border-radius:13px;padding:6px 9px;min-width:56px;text-align:center;box-shadow:0 2px 9px rgba(172,140,108,.16)}
   .score-box .label{display:block;font-size:9.5px;letter-spacing:1.4px;color:#bda78f}
-  .score-box strong{display:block;font-size:17px;line-height:1.25;margin-top:1px;color:#65523f;font-variant-numeric:tabular-nums;transform-origin:center bottom}
+  .score-box strong{display:block;font-size:16px;line-height:1.25;margin-top:1px;color:#65523f;font-variant-numeric:tabular-nums;transform-origin:center bottom}
+  .score-box.pts strong{color:#e8843c}
 
   .bar{display:flex;gap:8px}
   .btn{flex:1;border:none;border-radius:13px;padding:10px 0;font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.5px;color:#6b5a49;background:var(--card);box-shadow:0 2px 9px rgba(172,140,108,.16);cursor:pointer;transition:transform .09s ease,opacity .16s ease}
@@ -136,6 +137,9 @@
   .start-btn:active{transform:scale(.97);box-shadow:0 5px 14px rgba(242,150,76,.36)}
   .start-best{font-size:11.5px;color:#bda78f;margin-top:16px;letter-spacing:.6px}
   .start-best b{color:#c08a5c;font-size:13px}
+  .start-shop{margin-top:14px;border:1px solid rgba(192,138,92,.45);background:rgba(255,253,250,.8);color:#b9803f;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.6px;border-radius:13px;padding:10px 20px;cursor:pointer;transition:transform .1s ease,background .16s ease}
+  .start-shop:active{transform:scale(.97)}
+  .start-shop b{color:#e8843c}
 
   /* ===== 摇杆 ===== */
   .joy{
@@ -219,6 +223,45 @@
     .start-inner h1{font-size:30px}
     .snake-logo{width:58px;height:58px}
   }
+
+  /* ===== 云端排行榜 ===== */
+  .rank-mask{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(70,52,36,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .rank-mask.show{opacity:1;visibility:visible}
+  .rank-panel{width:min(92vw,380px);max-height:82dvh;display:flex;flex-direction:column;background:#fffdf9;border-radius:20px;padding:18px;box-shadow:0 18px 50px rgba(60,40,20,.35)}
+  .rank-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .rank-head h2{font-size:1.15rem;color:#5d4b3b}
+  .rank-close{border:none;background:rgba(172,140,108,.16);width:30px;height:30px;border-radius:50%;font-size:16px;color:#6b5a49;cursor:pointer}
+  .rank-name-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:13px;color:#6b5a49}
+  .rank-name-row input{flex:1;border:1px solid rgba(172,140,108,.35);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;background:#fff;color:#5d4b3b;outline:none}
+  .rank-list{flex:1;overflow-y:auto;padding-right:2px}
+  .rank-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#fdf3e6;border:1px solid rgba(172,140,108,.18);margin-bottom:7px;border-radius:12px;font-size:.86rem}
+  .rank-item .r-n{color:#bda78f;width:26px;font-weight:800;flex:none}
+  .rank-item .r-mid{flex:1;min-width:0}
+  .rank-item .r-name{color:#5d4b3b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank-item .r-date{font-size:.68rem;color:#bda78f;margin-top:2px}
+  .rank-item .r-score{color:#e8843c;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+  .rank-item.top1{background:rgba(255,215,100,.16);border-color:rgba(255,215,100,.4)}
+  .rank-item.top2{background:rgba(200,200,200,.12);border-color:rgba(200,200,200,.3)}
+  .rank-item.top3{background:rgba(205,127,50,.12);border-color:rgba(205,127,50,.3)}
+  .rank-empty{text-align:center;color:#bda78f;padding:26px 10px;font-size:.85rem}
+  .rank-submit{margin-top:12px;border:none;border-radius:14px;padding:12px 0;font-family:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#fbbd78,#f29a54);box-shadow:0 6px 15px rgba(242,154,84,.34);cursor:pointer}
+  .rank-submit:active{transform:scale(.97)}
+  .rank-tip{text-align:center;font-size:.72rem;color:#bda78f;padding:8px 0 2px}
+
+  /* ===== 积分商店 ===== */
+  .shop-bal{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8a7460;background:#fdf3e6;border-radius:12px;padding:10px 13px;margin-bottom:12px}
+  .shop-bal b{font-size:19px;color:#e8843c;font-variant-numeric:tabular-nums}
+  .shop-item{display:flex;gap:11px;align-items:center;background:#fffdf9;border:1px solid rgba(172,140,108,.24);border-radius:14px;padding:12px;margin-bottom:10px}
+  .shop-info{flex:1;min-width:0}
+  .shop-name{font-size:14px;font-weight:800;color:#5d4b3b}
+  .shop-desc{font-size:11px;color:#bda78f;line-height:1.55;margin-top:3px}
+  .shop-lv{font-size:11px;color:#c08a5c;font-weight:700;margin-top:5px;letter-spacing:.3px}
+  .shop-buy{flex:none;border:none;border-radius:11px;padding:10px 12px;font-family:inherit;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(180deg,#fbbd78,#f29a54);box-shadow:0 4px 12px rgba(242,154,84,.3);cursor:pointer;min-width:92px}
+  .shop-buy:active{transform:scale(.96)}
+  .shop-buy:disabled{background:#e9ddcc;color:#b3a08c;box-shadow:none;cursor:not-allowed;transform:none}
+  .shop-buy.owned{background:rgba(172,140,108,.16);color:#a8907a;box-shadow:none;cursor:default}
+  .toast{position:fixed;left:50%;bottom:calc(162px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:rgba(93,75,59,.95);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:9500;max-width:82vw;text-align:center;line-height:1.5}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -231,12 +274,15 @@
     <div class="score-wrap">
       <div class="score-box"><span class="label">得分</span><strong id="score">0</strong></div>
       <div class="score-box"><span class="label">最高</span><strong id="best">0</strong></div>
+      <div class="score-box pts"><span class="label">积分</span><strong id="pts">0</strong></div>
     </div>
   </div>
 
   <div class="bar">
     <button class="btn" id="pause">暂停</button>
     <button class="btn primary" id="restart">重新开始</button>
+    <button class="btn" id="shopBtn">商店</button>
+    <button class="btn" id="rankBtn">排行榜</button>
   </div>
 
   <div class="stage" id="stage">
@@ -281,13 +327,123 @@
     </ul>
 
     <button class="start-btn" id="startBtn">开始游戏</button>
+    <button class="start-shop" id="startShop">🛒 积分商店 · <b id="startPts">0</b> 积分</button>
     <p class="start-best">最高纪录 <b id="startBest">0</b></p>
   </div>
 </div>
 
+
+<div class="rank-mask" id="rankMask">
+  <div class="rank-panel">
+    <div class="rank-head"><h2>🏆 排行榜</h2><button class="rank-close" id="rankClose" aria-label="关闭">×</button></div>
+    <div class="rank-name-row"><span>昵称</span><input id="rankName" maxlength="12" placeholder="匿名玩家"></div>
+    <div class="rank-list" id="rankList"></div>
+    <button class="rank-submit" id="rankSubmit">提交本局成绩</button>
+    <div class="rank-tip" id="rankTip"></div>
+  </div>
+</div>
+
+<div class="rank-mask" id="shopMask">
+  <div class="rank-panel">
+    <div class="rank-head"><h2>🛒 积分商店</h2><button class="rank-close" id="shopClose" aria-label="关闭">×</button></div>
+    <div class="shop-bal"><span>我的积分</span><b id="shopPts">0</b></div>
+    <div class="shop-item">
+      <div class="shop-info">
+        <div class="shop-name">减慢速度 -25%</div>
+        <div class="shop-desc">每升一级，移动速度降低 25%，上手更轻松</div>
+        <div class="shop-lv" id="slowLvTag">Lv.0 / 3</div>
+      </div>
+      <button class="shop-buy" id="slowBuy">3 积分升级</button>
+    </div>
+    <div class="rank-tip">每局吃到 ≥5 个果子，结算 +1 积分</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
 (function(){
   'use strict';
+
+
+function fmtBigStr(v){
+  var s=String(v==null?'':v).replace(/[^\d]/g,'').replace(/^0+(?=\d)/,'');
+  if(!s) return '0';
+  var U=['','万','亿','兆','京','垓','秭','穰','沟','涧','正','载'];
+  if(s.length<=4) return s;
+  var lv=Math.floor((s.length-1)/4);
+  if(lv>=U.length) lv=U.length-1;
+  var intLen=s.length-4*lv;
+  var ip=s.slice(0,intLen);
+  var dp=s.slice(intLen,intLen+3);
+  var keep=ip.length>=3?0:(ip.length===2?1:2);
+  var d=dp.slice(0,keep).replace(/0+$/,'');
+  return ip+(d?'.'+d:'')+U[lv];
+}
+function fmtNum(n){
+  n=Number(n)||0;
+  if(!isFinite(n)) return '∞';
+  var s;
+  if(Math.abs(n)<1e21){ s=String(Math.trunc(n)); }
+  else { try{ s=BigInt(Math.trunc(n)).toString(); }catch(e){ s=String(Math.trunc(n)); } }
+  return fmtBigStr(s);
+}
+window.__fmtBigStr=fmtBigStr;
+window.__fmtNum=fmtNum;
+
+  /* ---------- 积分与商店 ---------- */
+  var POINTS_KEY='snakePoints', SLOW_KEY='snakeSlowLv';
+  var SLOW_MAX=3, SLOW_COST=3, SLOW_STEP=0.75;
+  var points=0, slowLv=0, toastTimer=null;
+  var ptsEl=document.getElementById('pts'), toastEl=document.getElementById('toast');
+  var shopMask=document.getElementById('shopMask'), shopPts=document.getElementById('shopPts');
+  var slowLvTag=document.getElementById('slowLvTag'), slowBuy=document.getElementById('slowBuy');
+
+  function loadShop(){
+    try{
+      points=Math.max(0,parseInt(localStorage.getItem(POINTS_KEY)||'0',10)||0);
+      slowLv=Math.min(SLOW_MAX,Math.max(0,parseInt(localStorage.getItem(SLOW_KEY)||'0',10)||0));
+    }catch(e){points=0;slowLv=0;}
+  }
+  function saveShop(){
+    try{
+      localStorage.setItem(POINTS_KEY,String(points));
+      localStorage.setItem(SLOW_KEY,String(slowLv));
+    }catch(e){}
+  }
+  // 每级速度 -25%，Lv3 为原来的 42%（每格耗时约 2.4 倍）
+  function slowRate(){return Math.pow(SLOW_STEP,slowLv);}
+  function slowInterval(ms){return ms/slowRate();}
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent=msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},1900);
+  }
+  function refreshShopUI(){
+    if(ptsEl) ptsEl.textContent=fmtNum(points);
+    if(shopPts) shopPts.textContent=points;
+    var sp=document.getElementById('startPts');
+    if(sp) sp.textContent=fmtNum(points);
+    if(slowLvTag) slowLvTag.textContent='Lv.'+slowLv+' / '+SLOW_MAX;
+    if(!slowBuy) return;
+    if(slowLv>=SLOW_MAX){
+      slowBuy.textContent='已满级';slowBuy.disabled=true;slowBuy.classList.add('owned');
+    }else{
+      slowBuy.textContent=SLOW_COST+' 积分升级';slowBuy.classList.remove('owned');slowBuy.disabled=points<SLOW_COST;
+    }
+  }
+  function applySlow(){
+    if(state!=='playing') return;
+    speed=Math.max(slowInterval(MIN_SPEED),slowInterval(BASE_SPEED-Math.floor(score/4)*4));
+  }
+  function buySlow(){
+    if(slowLv>=SLOW_MAX){toast('已经满级啦');return;}
+    if(points<SLOW_COST){toast('积分不够，还差 '+(SLOW_COST-points)+' 分');return;}
+    points-=SLOW_COST;slowLv++;saveShop();refreshShopUI();applySlow();
+    toast('升级成功：速度降到 '+Math.round(slowRate()*100)+'%（Lv.'+slowLv+'）');
+  }
 
   var COLS = 20, ROWS = 20;
   var BASE_SPEED = 170;     // 每格毫秒数，数值越大越慢
@@ -316,6 +472,7 @@
   var snake = [], dir = {x:1,y:0}, nextDirs = [];
   var food = {x:0,y:0};
   var score = 0, best = 0;
+  window.__getScore=function(){return score};
   var speed = BASE_SPEED;
   var state = 'ready';       // ready | playing | paused | dead
   var acc = 0, lastT = 0;
@@ -483,15 +640,15 @@
 
     if (willEat){
       score++;
-      scoreEl.textContent = score;
+      scoreEl.textContent = fmtNum(score);
       if (score > best){
         best = score;
         try{ localStorage.setItem('bestSnake', String(best)); }catch(e){}
       }
-      bestEl.textContent = best;
-      startBest.textContent = best;
+      bestEl.textContent = fmtNum(best);
+      startBest.textContent = fmtNum(best);
       // 每 4 个果子提速 4ms，很缓
-      speed = Math.max(MIN_SPEED, BASE_SPEED - Math.floor(score / 4) * 4);
+      speed = Math.max(slowInterval(MIN_SPEED), slowInterval(BASE_SPEED - Math.floor(score / 4) * 4));
       eatFlash = 180;
       beep(520 + Math.min(score, 20) * 14, 0.07, 0.05);
       spawnFood();
@@ -506,7 +663,10 @@
     resetKnob();
     boostOff();
     beep(170, 0.26, 0.06, 'triangle');
-    showOverlay('dead');
+    // 一局吃到 5 个及以上，结算 +1 积分
+    var gained = 0;
+    if (score >= 5){ points += 1; gained = 1; saveShop(); refreshShopUI(); }
+    showOverlay('dead', gained);
     draw(performance.now());
   }
 
@@ -540,7 +700,7 @@
   }
 
   /* ---------- 遮罩 ---------- */
-  function showOverlay(kind){
+  function showOverlay(kind, gained){
     if (kind === 'paused'){
       ovTitle.textContent = '休息一下';
       ovText.textContent = '随时可以继续这一局';
@@ -548,7 +708,10 @@
       ovBtn.dataset.act = 'resume';
     } else {
       ovTitle.textContent = '撞到啦';
-      ovText.textContent = '这局吃了 ' + score + ' 个果子，最高纪录 ' + best;
+      var line = '这局吃了 ' + fmtNum(score) + ' 个果子，最高纪录 ' + fmtNum(best);
+      if (gained) line += '｜积分 +1，现在有 ' + fmtNum(points) + ' 分';
+      else if (score < 5) line += '｜吃满 5 个果子才有积分';
+      ovText.textContent = line;
       ovBtn.textContent = '再来一局';
       ovBtn.dataset.act = 'start';
     }
@@ -564,7 +727,7 @@
     nextDirs = [];
     joyDir = null;
     score = 0;
-    speed = BASE_SPEED;
+    speed = slowInterval(BASE_SPEED);
     acc = 0;
     lastT = 0;
     eatFlash = 0;
@@ -698,6 +861,17 @@
   btnPause.addEventListener('click', togglePause);
   btnRestart.addEventListener('click', startGame);
 
+  /* ---------- 商店 ---------- */
+  if (slowBuy) slowBuy.addEventListener('click', buySlow);
+  if (shopMask){
+    function openShop(){ refreshShopUI(); shopMask.classList.add('show'); }
+    document.getElementById('shopBtn').addEventListener('click', openShop);
+    var startShopBtn=document.getElementById('startShop');
+    if(startShopBtn) startShopBtn.addEventListener('click', openShop);
+    document.getElementById('shopClose').addEventListener('click', function(){ shopMask.classList.remove('show'); });
+    shopMask.addEventListener('click', function(e){ if (e.target === shopMask) shopMask.classList.remove('show'); });
+  }
+
   var sx = 0, sy = 0, tracking = false;
   stage.addEventListener('touchstart', function(ev){
     if (ev.touches.length !== 1) return;
@@ -762,8 +936,10 @@
   try{
     best = parseInt(localStorage.getItem('bestSnake') || '0', 10) || 0;
   }catch(e){ best = 0; }
-  bestEl.textContent = best;
-  startBest.textContent = best;
+  loadShop();
+  refreshShopUI();
+  bestEl.textContent = fmtNum(best);
+  startBest.textContent = fmtNum(best);
 
   resize();
   reset();
@@ -778,6 +954,67 @@
       speed: speed, knob: knob.style.transform, food: food
     };
   };
+})();
+</script>
+<script>
+/* ===== 云端排行榜 ===== */
+(function(){
+  var BOARD='https://mantledb.sh/v2/rank-772012599-snake/board', KEY='607ffac576fd0e8c165374419b6cb388b6549c5a4c258b8920927b9247fc2544';
+  var LOCAL_KEY='rank_local_snake', NAME_KEY='rank_name_snake', KEEP=50, SHOW=50;
+  function localGet(){try{var a=JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function localSet(l){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(l))}catch(e){}}
+  function scoreStr(v){var s=String(v==null?'':v).trim();if(!/^\d+$/.test(s)){var n=Math.floor(Number(s)||0);s=String(n>0?n:0)}return s.replace(/^0+(?=\d)/,'')}
+  function cmp(a,b){var x=a.score,y=b.score;if(x.length!==y.length)return y.length-x.length;if(x!==y)return x>y?-1:1;return(a.ts||0)-(b.ts||0)}
+  function clean(l){return (Array.isArray(l)?l:[]).filter(function(r){return r&&r.score!=null}).map(function(r){return{name:String(r.name||'匿名玩家').replace(/[<>&"'`\\]/g,'').trim().slice(0,12)||'匿名玩家',score:scoreStr(r.score),ts:Number(r.ts)||0,nonce:String(r.nonce||'')}}).sort(cmp).slice(0,KEEP)}
+  function fmt(s){return window.__fmtBigStr?window.__fmtBigStr(s):String(s)}
+  function fmtDate(t){t=Number(t)||0;if(!t)return'';var d=new Date(t);if(isNaN(d.getTime()))return'';var p=function(n){return String(n).padStart(2,'0')};return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  async function cloudGet(){var r=await fetch(BOARD+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();return clean((d&&d.list)||[])}
+  async function cloudSet(list){var body={version:2,limit:KEEP,list:list,updated:new Date().toISOString()};var r=await fetch(BOARD,{method:'POST',headers:{'Content-Type':'application/json','X-Mantle-Key':KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status)}
+  var mask=document.getElementById('rankMask'),list=document.getElementById('rankList'),nameInp=document.getElementById('rankName'),submit=document.getElementById('rankSubmit'),tip=document.getElementById('rankTip');
+  var offline=false;
+  try{nameInp.value=localStorage.getItem(NAME_KEY)||''}catch(e){}
+  function draw(ranks){
+    if(!ranks.length){list.innerHTML='<div class="rank-empty">'+(offline?'云端连不上，本机也还没有成绩':'还没有人上榜，快来抢占第一！')+'</div>';return}
+    list.innerHTML='';
+    ranks.slice(0,SHOW).forEach(function(r,i){
+      var d=document.createElement('div');d.className='rank-item '+(i===0?'top1':i===1?'top2':i===2?'top3':'');
+      var ds=fmtDate(r.ts);
+      d.innerHTML='<div class="r-n">'+(i+1)+'</div><div class="r-mid"><div class="r-name">'+r.name.replace(/[<>&"\'`]/g,'')+'</div>'+(ds?'<div class="r-date">'+ds+'</div>':'')+'</div><div class="r-score">'+fmt(r.score)+'</div>';
+      list.appendChild(d);
+    });
+    var f=document.createElement('div');f.className='rank-tip';f.textContent='共 '+ranks.length+' 条 · 上限 '+KEEP+' 条';list.appendChild(f);
+  }
+  function render(){
+    list.innerHTML='<div class="rank-empty">拉取全服数据中...</div>';offline=false;
+    cloudGet().then(function(ranks){localSet(ranks);draw(ranks)}).catch(function(){offline=true;draw(clean(localGet()))});
+  }
+  function curScore(){return typeof window.__getScore==='function'?window.__getScore():0}
+  submit.addEventListener('click',async function(){
+    var name=(nameInp.value||'匿名玩家').trim().slice(0,12)||'匿名玩家';
+    try{localStorage.setItem(NAME_KEY,name)}catch(e){}
+    var score=scoreStr(curScore());
+    if(!score||score==='0'){tip.textContent='本局还没有得分，先去玩一局吧';return}
+    submit.disabled=true;submit.textContent='提交中...';tip.textContent='';
+    var rec={name:name,score:score,ts:Date.now(),nonce:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)};
+    localSet(clean(localGet().concat([rec])));
+    var lastErr=null;
+    for(var a=0;a<3;a++){
+      try{
+        var cloud=await cloudGet();var next=clean(cloud.concat([rec]));
+        var on=next.some(function(r){return r.nonce===rec.nonce});
+        if(!on){localSet(cloud);tip.textContent='成绩没进前 '+KEEP+'，未上榜';submit.disabled=false;submit.textContent='提交本局成绩';return}
+        await cloudSet(next);
+        var check=await cloudGet();var idx=check.findIndex(function(r){return r.nonce===rec.nonce});
+        if(idx>=0){localSet(check);tip.textContent='🌟 上榜！第 '+(idx+1)+' 名';render();submit.disabled=false;submit.textContent='提交本局成绩';return}
+        lastErr=new Error('写入被覆盖');
+      }catch(err){lastErr=err}
+    }
+    console.warn('云端提交失败，已存本机:',lastErr);tip.textContent='云端连不上，成绩先存在本机';submit.disabled=false;submit.textContent='提交本局成绩';
+  });
+  document.getElementById('rankClose').addEventListener('click',function(){mask.classList.remove('show')});
+  mask.addEventListener('click',function(e){if(e.target===mask)mask.classList.remove('show')});
+  window.__openRank=function(){render();mask.classList.add('show')};
+  document.getElementById('rankBtn').addEventListener('click',function(){window.__openRank();});
 })();
 </script>
 </body>
