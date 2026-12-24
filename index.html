@@ -960,7 +960,35 @@ window.__fmtNum=fmtNum;
 <script>
 /* ===== 云端排行榜 ===== */
 (function(){
-  var BOARD='https://mantledb.sh/v2/rank-772012599-snake/board', KEY='607ffac576fd0e8c165374419b6cb388b6549c5a4c258b8920927b9247fc2544';
+  var SB_URL='https://dslqpzieiwnhfjoibsex.supabase.co', SB_KEY='sb_publishable_nVMbGDOn_Xz2IDwvI5VWRw_WooAJGsP', SB_TB=SB_URL+'/rest/v1/leaderboard', GAME='snake';
+  var __seen={};
+  function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
+  async function cloudGet(){
+    var u=SB_TB+'?game_type=eq.'+GAME+'&select=nickname,score,created_at,nonce&order=score.desc&limit='+KEEP;
+    var r=await fetch(u,{headers:sbHeaders(),cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var rows=await r.json();
+    __seen={};
+    var out=[];
+    for(var i=0;i<rows.length;i++){
+      var x=rows[i];var nc=String(x.nonce||'');__seen[nc]=1;
+      out.push({name:String(x.nickname||'匿名玩家'),score:String(x.score),ts:Date.parse(x.created_at)||0,nonce:nc});
+    }
+    return out;
+  }
+  async function cloudSet(list){
+    // 只提交库里还没有的记录（按 nonce 去重），不再整份覆盖
+    var body=[];
+    for(var i=0;i<list.length;i++){
+      var r=list[i];var nc=String(r.nonce||'');
+      if(!nc||__seen[nc])continue;
+      __seen[nc]=1;
+      body.push({game_type:GAME,nickname:r.name,score:String(r.score),nonce:nc});
+    }
+    if(!body.length)return;
+    var res=await fetch(SB_TB+'?on_conflict=nonce',{method:'POST',headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(body)});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+  }
   var LOCAL_KEY='rank_local_snake', NAME_KEY='rank_name_snake', KEEP=50, SHOW=50;
   function localGet(){try{var a=JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
   function localSet(l){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(l))}catch(e){}}
@@ -969,8 +997,8 @@ window.__fmtNum=fmtNum;
   function clean(l){return (Array.isArray(l)?l:[]).filter(function(r){return r&&r.score!=null}).map(function(r){return{name:String(r.name||'匿名玩家').replace(/[<>&"'`\\]/g,'').trim().slice(0,12)||'匿名玩家',score:scoreStr(r.score),ts:Number(r.ts)||0,nonce:String(r.nonce||'')}}).sort(cmp).slice(0,KEEP)}
   function fmt(s){return window.__fmtBigStr?window.__fmtBigStr(s):String(s)}
   function fmtDate(t){t=Number(t)||0;if(!t)return'';var d=new Date(t);if(isNaN(d.getTime()))return'';var p=function(n){return String(n).padStart(2,'0')};return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
-  async function cloudGet(){var r=await fetch(BOARD+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);var d=await r.json();return clean((d&&d.list)||[])}
-  async function cloudSet(list){var body={version:2,limit:KEEP,list:list,updated:new Date().toISOString()};var r=await fetch(BOARD,{method:'POST',headers:{'Content-Type':'application/json','X-Mantle-Key':KEY},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status)}
+
+
   var mask=document.getElementById('rankMask'),list=document.getElementById('rankList'),nameInp=document.getElementById('rankName'),submit=document.getElementById('rankSubmit'),tip=document.getElementById('rankTip');
   var offline=false;
   try{nameInp.value=localStorage.getItem(NAME_KEY)||''}catch(e){}
