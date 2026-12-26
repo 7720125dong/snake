@@ -982,30 +982,30 @@ window.__fmtNum=fmtNum;
   var FN_URL=SB_URL+'/functions/v1/submit-score', FN_SECRET='91eeca53a033d8c21b402dd11deffc288c47c9b3984a8673890efdfd4d96e642';
   function __hexbuf(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
   async function sbSign(text){var enc=new TextEncoder();var k=await crypto.subtle.importKey('raw',enc.encode(FN_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);return __hexbuf(await crypto.subtle.sign('HMAC',k,enc.encode(text)))}
-  async function cloudPush(name,score){var data={game:GAME,nickname:String(name||'匿名玩家').slice(0,20),score:Number(score)};var ts=Date.now();var sign=await sbSign(JSON.stringify(data));var r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({data:data,sign:sign,ts:ts})});return r.ok}
-  var __seen={};
-  function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
-  async function cloudGet(){
-    var u=SB_TB+'?game_type=eq.'+GAME+'&select=nickname,score,created_at,nonce&order=score.desc&limit='+KEEP;
-    var r=await fetch(u,{headers:sbHeaders(),cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    var rows=await r.json();
-    __seen={};
-    var out=[];
-    for(var i=0;i<rows.length;i++){
-      var x=rows[i];var nc=String(x.nonce||'');__seen[nc]=1;
-      out.push({name:String(x.nickname||'匿名玩家'),score:String(x.score),ts:Date.parse(x.created_at)||0,nonce:nc});
-    }
-    return out;
+  async function cloudPush(name,score){
+    var data={game:GAME, nickname:String(name||'匿名玩家').slice(0,20),score:Number(score)};
+    var ts=Date.now();var sign=await sbSign(JSON.stringify(data));
+    var r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({data:data,sign:sign,ts:ts})});
+    var body=null;try{body=await r.json()}catch(e){}
+    return {status:r.status,body:body||{}};
   }
+  var softMsg='';
   async function cloudSet(list){
-    // 改为走 Edge Function 提交（服务端校验签名/分数上限，再写库）
+    // 走 Edge Function 提交（服务端校验来源/签名/频控/分数上限）
+    softMsg='';
     for(var i=0;i<list.length;i++){
       var r=list[i];var nc=String(r.nonce||'');
       if(!nc||__seen[nc])continue;
       __seen[nc]=1;
-      var ok=await cloudPush(r.name,r.score);
-      if(!ok)throw new Error('push rejected');
+      var res=await cloudPush(r.name,r.score);
+      var ec=res.status, er=(res.body&&res.body.error)||'';
+      if(ec===200)continue;
+      if(ec===409&&er==='duplicate')continue;                 /* 云端已有这条，算成功 */
+      if(ec===400&&er==='bad score'){softMsg='本局 '+String(r.score)+' 超过上限（当前上限 '+(res.body.cap||'—')+'），未上榜';continue}
+      if(ec===429){var e1=new Error('rate');e1.rate=er;throw e1}
+      if(ec===409&&er==='nick_taken'){var e2=new Error('nick_taken');e2.nick=true;throw e2}
+      if(ec===403){var e3=new Error(er||'forbidden');e3.dead=true;throw e3}
+      throw new Error('push '+ec+(er?' '+er:''));
     }
   }
   var LOCAL_KEY='rank_local_snake', NAME_KEY='rank_name_snake', KEEP=50, SHOW=50;
@@ -1082,9 +1082,16 @@ window.__fmtNum=fmtNum;
         var check=await cloudGet();var idx=check.findIndex(function(r){return r.nonce===rec.nonce});
         if(idx>=0){localSet(check);tip.textContent='🌟 上榜！第 '+(idx+1)+' 名';render();submit.disabled=false;submit.textContent='提交本局成绩';return}
         lastErr=new Error('写入被覆盖');
-      }catch(err){lastErr=err}
+      }catch(err){lastErr=err;if(err&&(err.rate||err.nick||err.dead))break}
     }
-    console.warn('云端提交失败，已存本机:',lastErr);tip.textContent='云端连不上，成绩先存在本机';submit.disabled=false;submit.textContent='提交本局成绩';
+    console.warn('云端提交失败，已存本机:',lastErr);
+    var msgOk=false;
+    if(!lastErr&&softMsg){tip.textContent=softMsg;msgOk=true}
+    else if(lastErr&&lastErr.rate){tip.textContent=(lastErr.rate==='too many'?'这台设备提交太频繁，等 1 分钟再试':'同一昵称 1 分钟只能提交 2 次，歇一会儿再试')+'（成绩已存本机）';msgOk=true}
+    else if(lastErr&&lastErr.nick){tip.textContent='昵称「'+name+'」已被别人占用，换一个名字再提交';msgOk=true}
+    else if(lastErr&&lastErr.dead){tip.textContent='提交被服务端拒绝（'+(lastErr.message||'forbidden')+'），请刷新页面后重试';msgOk=true}
+    if(!msgOk)tip.textContent='云端连不上，成绩先存在本机';
+    submit.disabled=false;submit.textContent='提交本局成绩';
   });
   document.getElementById('rankClose').addEventListener('click',function(){mask.classList.remove('show')});
   mask.addEventListener('click',function(e){if(e.target===mask)mask.classList.remove('show')});
@@ -1133,6 +1140,14 @@ window.__fmtNum=fmtNum;
   document.addEventListener('visibilitychange', function(){ if (document.hidden) used = 0; });
 })();
 </script>
+<script>(function(){try{
+if(window.top===window.self)return;
+var ref="";try{ref=document.referrer||""}catch(e){}
+if(/^https:\/\/7720125dong\.github\.io\//.test(ref))return;   /* 本站大厅内嵌：放行 */
+var d=document.createElement("div");d.setAttribute("style","position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1320;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px/1.9 -apple-system,sans-serif;text-align:center;padding:24px");
+d.innerHTML='<div style="font-size:22px;margin-bottom:10px">🎮 请在原站游玩</div><div>本页面不允许被其他网站嵌入<br>原站：7720125dong.github.io/games/</div>';
+document.body.appendChild(d);
+}catch(e){}})();</script>
 </body>
 
 </html>
