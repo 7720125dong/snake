@@ -1140,13 +1140,22 @@ window.__fmtNum=fmtNum;
   document.addEventListener('visibilitychange', function(){ if (document.hidden) used = 0; });
 })();
 </script>
-<script>(function(){try{
-if(window.top===window.self)return;
-var ref="";try{ref=document.referrer||""}catch(e){}
-if(/^https:\/\/7720125dong\.github\.io\//.test(ref))return;   /* 本站大厅内嵌：放行 */
-var d=document.createElement("div");d.setAttribute("style","position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1320;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px/1.9 -apple-system,sans-serif;text-align:center;padding:24px");
-d.innerHTML='<div style="font-size:22px;margin-bottom:10px">🎮 请在原站游玩</div><div>本页面不允许被其他网站嵌入<br>原站：7720125dong.github.io/games/</div>';
-document.body.appendChild(d);
+<script>/* 内嵌守卫：独立打开放行；本站大厅(同源)内嵌放行；外站 iframe 400ms 后拦截，期间等大厅 postMessage 放行 */
+(function(){try{
+ if(window.top===window.self)return;
+ var allow=false, blocked=false;
+ try{ if(window.top.location.hostname==='7720125dong.github.io') allow=true; }catch(e){}
+ window.addEventListener('message',function(e){
+   if(e&&e.origin==='https://7720125dong.github.io'&&e.data&&e.data.type==='games:embed-ok') allow=true;
+ });
+ function show(){
+   if(allow||blocked)return; blocked=true;
+   var d=document.createElement('div');
+   d.setAttribute('style','position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#0f1320;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font:16px/1.9 -apple-system,sans-serif;text-align:center;padding:24px');
+   d.innerHTML='<div style="font-size:22px;margin-bottom:10px">🎮 请在原站游玩</div><div>本页面不允许被其他网站嵌入<br>原站：7720125dong.github.io/games/</div>';
+   document.body.appendChild(d);
+ }
+ setTimeout(show,400);
 }catch(e){}})();</script>
 </body>
 
