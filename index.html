@@ -961,6 +961,10 @@ window.__fmtNum=fmtNum;
 /* ===== 云端排行榜 ===== */
 (function(){
   var SB_URL='https://dslqpzieiwnhfjoibsex.supabase.co', SB_KEY='sb_publishable_nVMbGDOn_Xz2IDwvI5VWRw_WooAJGsP', SB_TB=SB_URL+'/rest/v1/leaderboard', GAME='snake';
+  var FN_URL=SB_URL+'/functions/v1/submit-score', FN_SECRET='91eeca53a033d8c21b402dd11deffc288c47c9b3984a8673890efdfd4d96e642';
+  function __hexbuf(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
+  async function sbSign(text){var enc=new TextEncoder();var k=await crypto.subtle.importKey('raw',enc.encode(FN_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);return __hexbuf(await crypto.subtle.sign('HMAC',k,enc.encode(text)))}
+  async function cloudPush(name,score){var data={game:GAME,nickname:String(name||'匿名玩家').slice(0,20),score:Number(score)};var ts=Date.now();var sign=await sbSign(JSON.stringify(data));var r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({data:data,sign:sign,ts:ts})});return r.ok}
   var __seen={};
   function sbHeaders(extra){var h={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};if(extra)for(var k in extra)h[k]=extra[k];return h}
   async function cloudGet(){
@@ -977,17 +981,14 @@ window.__fmtNum=fmtNum;
     return out;
   }
   async function cloudSet(list){
-    // 只提交库里还没有的记录（按 nonce 去重），不再整份覆盖
-    var body=[];
+    // 改为走 Edge Function 提交（服务端校验签名/分数上限，再写库）
     for(var i=0;i<list.length;i++){
       var r=list[i];var nc=String(r.nonce||'');
       if(!nc||__seen[nc])continue;
       __seen[nc]=1;
-      body.push({game_type:GAME,nickname:r.name,score:String(r.score),nonce:nc});
+      var ok=await cloudPush(r.name,r.score);
+      if(!ok)throw new Error('push rejected');
     }
-    if(!body.length)return;
-    var res=await fetch(SB_TB+'?on_conflict=nonce',{method:'POST',headers:sbHeaders({'Prefer':'resolution=ignore-duplicates,return=minimal'}),body:JSON.stringify(body)});
-    if(!res.ok)throw new Error('HTTP '+res.status);
   }
   var LOCAL_KEY='rank_local_snake', NAME_KEY='rank_name_snake', KEEP=50, SHOW=50;
   function localGet(){try{var a=JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
