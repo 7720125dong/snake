@@ -234,7 +234,14 @@
   .rank-close{border:none;background:rgba(172,140,108,.16);width:30px;height:30px;border-radius:50%;font-size:16px;color:#6b5a49;cursor:pointer}
   .rank-name-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:13px;color:#6b5a49}
   .rank-name-row input{flex:1;border:1px solid rgba(172,140,108,.35);border-radius:11px;padding:9px 11px;font-family:inherit;font-size:13px;background:#fff;color:#5d4b3b;outline:none}
+  .rank-out{flex:0 0 auto;border:1px solid rgba(172,140,108,.45);border-radius:11px;padding:9px 10px;font-family:inherit;font-size:12px;background:rgba(255,255,255,.55);color:#8a7460;cursor:pointer}
+  .rank-out:active{transform:scale(.96)}
   .rank-list{flex:1;overflow-y:auto;padding-right:2px}
+  .rank-rule{margin:0 0 10px;padding:9px 11px;border-radius:12px;background:rgba(172,140,108,.09);border:1px solid rgba(172,140,108,.22);color:#7a6753;font-size:11.5px;line-height:1.65;max-height:132px;overflow:auto}
+  .rank-rule .rr-h{font-weight:800;font-size:12px;color:#6b5a49;margin-bottom:4px}
+  .rank-rule ol{margin:0;padding-left:16px}
+  .rank-rule li{margin:1px 0}
+  .rank-rule b{color:#c4791f}
   .rank-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:#fdf3e6;border:1px solid rgba(172,140,108,.18);margin-bottom:7px;border-radius:12px;font-size:.86rem}
   .rank-item .r-n{color:#bda78f;width:26px;font-weight:800;flex:none}
   .rank-item .r-mid{flex:1;min-width:0}
@@ -337,7 +344,18 @@
 <div class="rank-mask" id="rankMask">
   <div class="rank-panel">
     <div class="rank-head"><h2>🏆 排行榜</h2><button class="rank-close" id="rankClose" aria-label="关闭">×</button></div>
-    <div class="rank-name-row"><span>昵称</span><input id="rankName" maxlength="12" placeholder="匿名玩家"></div>
+    <div class="rank-name-row"><span>昵称</span><input id="rankName" maxlength="12" placeholder="匿名玩家"><button class="rank-out" id="rankLogout">退出登录</button></div>
+    <div class="rank-rule">
+      <div class="rr-h">📋 排行榜规则</div>
+      <ol>
+        <li>一个昵称只留一条记录，<b>只保留最高分</b>；本局比历史最高低或持平不会覆盖，只会提醒。</li>
+        <li>昵称 1–12 个字符，留空按「匿名玩家」处理；改昵称等于换一个人，成绩不合并。</li>
+        <li>成绩提交后实时同步云端，全服榜最多展示 <b>50</b> 名。</li>
+        <li>登录（提交昵称）后 <b>24 小时自动退出</b>：今晚 19 点登录，明晚 19 点到期，需重新填昵称。</li>
+        <li>云端连不上时成绩先存在本机，恢复后再提交。</li>
+        <li>成绩只认服务端校验通过的提交，开发者模式与外部直写一律不上榜。</li>
+      </ol>
+    </div>
     <div class="rank-list" id="rankList"></div>
     <button class="rank-submit" id="rankSubmit">提交本局成绩</button>
     <div class="rank-tip" id="rankTip"></div>
@@ -995,7 +1013,7 @@ window.__fmtNum=fmtNum;
   function localSet(l){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(l))}catch(e){}}
   function scoreStr(v){var s=String(v==null?'':v).trim();if(!/^\d+$/.test(s)){var n=Math.floor(Number(s)||0);s=String(n>0?n:0)}return s.replace(/^0+(?=\d)/,'')}
   function cmp(a,b){var x=a.score,y=b.score;if(x.length!==y.length)return y.length-x.length;if(x!==y)return x>y?-1:1;return(a.ts||0)-(b.ts||0)}
-  function clean(l){return (Array.isArray(l)?l:[]).filter(function(r){return r&&r.score!=null}).map(function(r){return{name:String(r.name||'匿名玩家').replace(/[<>&"'`\\]/g,'').trim().slice(0,12)||'匿名玩家',score:scoreStr(r.score),ts:Number(r.ts)||0,nonce:String(r.nonce||'')}}).sort(cmp).slice(0,KEEP)}
+  function clean(l){var a=(Array.isArray(l)?l:[]).filter(function(r){return r&&r.score!=null}).map(function(r){return{name:String(r.name||'匿名玩家').replace(/[<>&"'`\\]/g,'').trim().slice(0,12)||'匿名玩家',score:scoreStr(r.score),ts:Number(r.ts)||0,nonce:String(r.nonce||'')}}).sort(cmp);var seen={},out=[];for(var i=0;i<a.length;i++){var k=a[i].name;if(seen[k])continue;seen[k]=1;out.push(a[i])}return out.slice(0,KEEP)}
   function fmt(s){return window.__fmtBigStr?window.__fmtBigStr(s):String(s)}
   function fmtDate(t){t=Number(t)||0;if(!t)return'';var d=new Date(t);if(isNaN(d.getTime()))return'';var p=function(n){return String(n).padStart(2,'0')};return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
 
@@ -1003,6 +1021,24 @@ window.__fmtNum=fmtNum;
   var mask=document.getElementById('rankMask'),list=document.getElementById('rankList'),nameInp=document.getElementById('rankName'),submit=document.getElementById('rankSubmit'),tip=document.getElementById('rankTip');
   var offline=false;
   try{nameInp.value=localStorage.getItem(NAME_KEY)||''}catch(e){}
+  var LOGIN_KEY='rank_login_snake', SESSION_MS=24*60*60*1000;   // 登录有效期：24 小时（比如今晚 19 点登录，明晚 19 点自动退出）
+  function loginTs(){try{return parseInt(localStorage.getItem(LOGIN_KEY)||'0',10)||0}catch(e){return 0}}
+  function setLoginTs(v){try{if(v)localStorage.setItem(LOGIN_KEY,String(v));else localStorage.removeItem(LOGIN_KEY)}catch(e){}}
+  function betterScore(a,b){a=scoreStr(a);b=scoreStr(b);if(a.length!==b.length)return a.length>b.length;return a>b}
+  function myBest(ranks,name){var best='0';for(var i=0;i<ranks.length;i++){if(ranks[i].name===name&&betterScore(ranks[i].score,best))best=scoreStr(ranks[i].score)}return best}
+  function doLogout(auto){
+    try{localStorage.removeItem(NAME_KEY)}catch(e){}
+    setLoginTs(0);
+    if(nameInp)nameInp.value='';
+    window.__logoutNotice=auto?'登录已满 24 小时，已自动退出登录，重新填昵称即可再上榜':'已退出登录，重新填昵称即可再上榜';
+  }
+  (function expireCheck(){
+    var ts=loginTs();
+    if(nameInp&&nameInp.value&&ts&&(Date.now()-ts>=SESSION_MS)){doLogout(true)}
+    else if(nameInp&&nameInp.value&&!ts){setLoginTs(Date.now())}
+  })();
+  var logoutBtn=document.getElementById('rankLogout');
+  if(logoutBtn)logoutBtn.addEventListener('click',function(){doLogout(false);if(tip)tip.textContent=window.__logoutNotice;window.__logoutNotice='';});
   function draw(ranks){
     if(!ranks.length){list.innerHTML='<div class="rank-empty">'+(offline?'云端连不上，本机也还没有成绩':'还没有人上榜，快来抢占第一！')+'</div>';return}
     list.innerHTML='';
@@ -1022,8 +1058,17 @@ window.__fmtNum=fmtNum;
   submit.addEventListener('click',async function(){
     var name=(nameInp.value||'匿名玩家').trim().slice(0,12)||'匿名玩家';
     try{localStorage.setItem(NAME_KEY,name)}catch(e){}
+    if(!loginTs())setLoginTs(Date.now());
     var score=scoreStr(curScore());
     if(!score||score==='0'){tip.textContent='本局还没有得分，先去玩一局吧';return}
+    try{
+      var pre=await cloudGet();
+      var best0=myBest(pre,name);
+      if(best0&&best0!=='0'&&!betterScore(score,best0)){
+        tip.textContent='昵称「'+name+'」历史最高 '+fmt(best0)+'，本局 '+fmt(score)+' 更低，榜上保留最高分（本次不提交）';
+        return;
+      }
+    }catch(e){}
     submit.disabled=true;submit.textContent='提交中...';tip.textContent='';
     var rec={name:name,score:score,ts:Date.now(),nonce:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)};
     localSet(clean(localGet().concat([rec])));
@@ -1043,7 +1088,7 @@ window.__fmtNum=fmtNum;
   });
   document.getElementById('rankClose').addEventListener('click',function(){mask.classList.remove('show')});
   mask.addEventListener('click',function(e){if(e.target===mask)mask.classList.remove('show')});
-  window.__openRank=function(){render();mask.classList.add('show')};
+  window.__openRank=function(){if(window.__logoutNotice){if(tip)tip.textContent=window.__logoutNotice;window.__logoutNotice=''}render();mask.classList.add('show')};
   document.getElementById('rankBtn').addEventListener('click',function(){window.__openRank();});
 })();
 </script>
